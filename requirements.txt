@@ -1,0 +1,10 @@
+fastapi
+python-multipart
+httpx
+sympy
+numpy
+opencv-python-headless
+Pillow
+pypdf
+python-docx
+python-pptx

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVA AI</title>
+<style>
+body{margin:0;background:#0b1020;color:#edf3ff;font:15px system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:12px;height:100dvh;box-sizing:border-box}
+h1{margin:0;font-size:24px}#log{flex:1;overflow:auto;border:1px solid #263653;border-radius:14px;padding:12px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:12px;margin:8px 0;background:#151f35}
+.u{background:#33458a;margin-left:15%}.m img{max-width:100%;display:block;margin-top:8px}small{color:#91a2bf}
+textarea,input,button{font:inherit;color:inherit;background:#101a2e;border:1px solid #30415f;border-radius:10px;padding:10px}
+button{background:#5678f5;cursor:pointer}button:disabled{opacity:.5}.r{display:flex;gap:8px;flex-wrap:wrap}textarea{flex:1;min-width:200px}
+</style></head><body><main>
+<div class="r" style="justify-content:space-between"><h1>✦ NOVA AI</h1><button id="new">New chat</button></div>
+<small>Try: 125*24 · Solve 2*x+5=17 · Differentiate x^3+4x**2 · Solve 4-Queens · attach a maze image and type “solve maze”</small>
+<div id="log" aria-live="polite"></div>
+<div class="r"><input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.pptx,.txt,.md,.csv"><input type="password" id="code" placeholder="Access code (if set)"></div>
+<div class="r"><textarea id="msg" rows="2" placeholder="Message NOVA…"></textarea><button id="send">Send</button></div>
+</main><script>
+const $=id=>document.getElementById(id);let history=[];
+function add(text,cls,image){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;
+ if(image){const i=new Image();i.src=image;i.alt='Solved maze';d.append(i)}$('log').append(d);$('log').scrollTop=1e9;return d}
+async function send(){const text=$('msg').value.trim(),f=$('file').files[0];if($('send').disabled||(!text&&!f))return;
+ if(f&&f.size>4e6)return add('File must be under 4 MB.','');
+ const body=new FormData();body.append('message',text);body.append('history',JSON.stringify(history));if(f)body.append('file',f);
+ add(text||f.name,'u');const wait=add('Thinking…','');$('send').disabled=true;
+ try{const r=await fetch('/api/chat',{method:'POST',body,headers:{'x-access-code':encodeURIComponent($('code').value)}});
+  const j=await r.json();if(!r.ok)throw Error(j.detail);wait.remove();add(j.answer+'\n\n— '+j.tool,'',j.image);
+  history.push({role:'user',content:text||f.name},{role:'assistant',content:j.answer});$('msg').value='';$('file').value=''}
+ catch(e){wait.textContent='Error: '+(e.message||'request failed')}
+ $('send').disabled=false}
+$('send').onclick=send;$('new').onclick=()=>{history=[];$('log').textContent=''};
+$('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+</script></body></html>
